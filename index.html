@@ -1,0 +1,743 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* ===== Interface modernisée + audio enregistré ===== */
+body{padding-block:28px 42px}
+.app{max-width:1480px;grid-template-columns:minmax(0,1fr) 286px;gap:26px}
+.top{align-items:center;padding:4px 2px 10px}
+.brand{font-size:22px;letter-spacing:-.6px}
+.by{font-size:13px}
+.stage-wrap{border:1px solid rgba(115,133,190,.22);border-radius:18px;box-shadow:0 18px 55px rgba(20,34,85,.10)}
+.slide{border-radius:18px}
+.ctrl{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(20,34,85,.06);gap:9px}
+.btn{border-radius:11px;padding:10px 15px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;min-height:42px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(39,69,214,.12)}
+.btn.primary{box-shadow:0 6px 16px rgba(39,69,214,.22)}
+.btn.import-btn{border-color:rgba(109,74,224,.35);color:var(--violet);font-weight:600}
+.btn.import-btn:hover{background:var(--soft)}
+.btn svg{width:17px;height:17px}
+.count{font-size:13px;font-weight:600;min-width:52px}
+.prog{height:5px;border-radius:99px;overflow:hidden;background:var(--line)}
+.prog i{border-radius:99px}
+.say{border:1px solid var(--line);border-radius:16px;padding:18px 21px;box-shadow:0 8px 24px rgba(20,34,85,.04)}
+.say .lbl{align-items:center;margin-bottom:10px}
+.say .lbl em{font-size:12px}
+.audio-track{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:var(--ink2);font-size:13px}
+.audio-dot{width:8px;height:8px;border-radius:50%;background:#AAB3CC;flex:none}
+.audio-dot.ready{background:#1E9B73;box-shadow:0 0 0 4px rgba(30,155,115,.12)}
+.audio-dot.playing{background:#1E9B73;animation:pulse 1.2s infinite}
+.say p{font-size:16px;line-height:1.7;color:var(--ink2)}
+.side{padding:14px 10px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(20,34,85,.05)}
+.side h4{padding:2px 9px 8px}
+.item{border-radius:9px;padding:10px 9px;font-size:13px}
+.item.cur{border-radius:9px}
+@media(max-width:980px){
+ .app{gap:16px}
+ .side{border-radius:14px}
+ .ctrl{gap:7px}
+ .btn{padding:9px 11px}
+}
+@media(max-width:560px){
+ body{padding:12px}
+ .top{gap:4px}
+ .brand{font-size:18px}
+ .ctrl{padding:9px;gap:6px}
+ .ctrl .sp{display:none}
+ .ctrl .btn span{font-size:12px}
+ .count{margin-left:auto}
+ .say{padding:14px}
+ .say .lbl{align-items:flex-start;flex-direction:column;gap:3px}
+}
+
+</style></head><body>
+<title>Apache Cassandra</title>
+<meta name="claude:search" content="Présentation web animée en français sur Apache Cassandra, une base de données NoSQL distribuée, pour un projet Big Data. Treize slides à parcourir au clavier ou à la souris, avec une voix qui lit le pitch de chaque slide et passe automatiquement à la suivante. Style bleu marine et violet, schémas de cluster et de réplication animés. Aussi appelée diaporama ou présentation commentée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Concept : une scène 16:9 à gauche avec la voix, la liste des slides à droite. Bleu marine, bleu vif et violet sur fond très clair. */
+:root{
+  --page:#EEF2FB; --surface:#F8FAFF; --ink:#0B1437; --ink2:#46527A; --line:#D3DBF1; --soft:#E8EDFB;
+  --blue:#2745D6; --violet:#6D4AE0; --panel:#0B1437; --panel-ink:#EEF2FC; --panel-ink2:#B9C4EC; --panel-line:#26357A;
+  --on-accent:#FFFFFF; --ok:#1E8F6A;
+  --f-head:'Space Grotesk',Arial,sans-serif; --f-body:'Inter',Arial,sans-serif; --f-mono:'JetBrains Mono','Courier New',monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --page:#060B1F; --surface:#0E1838; --ink:#EEF2FC; --ink2:#AEBBE6; --line:#243272; --soft:#16224F;
+  --blue:#8DA2FF; --violet:#B2A4FF; --panel:#050A1C; --panel-ink:#EEF2FC; --panel-ink2:#B9C4EC; --panel-line:#26357A; --ok:#4FD1A5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --page:#060B1F; --surface:#0E1838; --ink:#EEF2FC; --ink2:#AEBBE6; --line:#243272; --soft:#16224F;
+  --blue:#8DA2FF; --violet:#B2A4FF; --panel:#050A1C; --panel-ink:#EEF2FC; --panel-ink2:#B9C4EC; --panel-line:#26357A; --ok:#4FD1A5; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:auto}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,select{font:inherit;color:inherit}
+.app{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--f-head);font-weight:600;font-size:20px;letter-spacing:-.2px}
+.brand span{color:var(--violet)}
+.by{color:var(--ink2);font-size:14px}
+
+/* ===== Scène ===== */
+.main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.stage-wrap{position:relative;width:100%;aspect-ratio:16/9;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.slide{position:absolute;inset:0;padding:60px 72px 76px;visibility:hidden;opacity:0;background:var(--surface);color:var(--ink);transition:opacity .35s ease,visibility 0s linear .35s}
+.slide.active{visibility:visible;opacity:1;transition:opacity .35s ease}
+.slide.dark{background:#0B1437;color:#EEF2FC;--ink:#EEF2FC;--ink2:#B9C4EC;--blue:#8DA2FF;--violet:#B2A4FF;--line:#26357A}
+.a{opacity:1}
+.slide.active .a{animation:rise .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
+.foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;font-size:15px;color:var(--ink2)}
+.foot b{color:var(--blue);font-weight:600}
+.dark .foot{display:none}
+
+h1,h2,h3,p{margin:0}
+h1{font-family:var(--f-head);font-weight:700;font-size:92px;line-height:1;letter-spacing:-2px;color:#fff}
+h2{font-family:var(--f-head);font-weight:600;font-size:44px;line-height:1.08;letter-spacing:-.8px;color:var(--ink);text-wrap:balance}
+h3{font-family:var(--f-head);font-weight:500;font-size:24px;line-height:1.25}
+.eyebrow{font-size:15px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+.head{margin-bottom:30px}
+.t{font-size:20px;line-height:1.45;color:var(--ink2)}
+.t b,.t strong{color:var(--ink);font-weight:600}
+.small{font-size:17px;color:var(--ink2);line-height:1.4}
+.mono{font-family:var(--f-mono)}
+
+/* 1 / 13 : couverture */
+.cv{display:grid;grid-template-columns:1fr 440px;gap:20px;height:100%;align-items:center}
+.cv-l{display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:4px 0}
+.cv-sub{font-family:var(--f-head);font-size:28px;color:#C9D3F5;line-height:1.25}
+.bar{width:84px;height:6px;background:var(--violet);margin:30px 0 24px;transform-origin:0 50%}
+.slide.active .bar{animation:grow .8s .5s cubic-bezier(.2,.7,.2,1) both}
+.authors{display:flex;gap:56px}
+.authors small{display:block;font-size:15px;color:#8A97C9}
+.authors strong{font-size:21px;font-weight:600;color:#fff}
+.net{width:440px;height:440px;justify-self:end}
+.net .nd{animation:pulse 3s ease-in-out infinite}
+.mc-t{font-size:76px;max-width:640px}
+
+/* 2 */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.qa{display:flex;flex-direction:column;gap:24px}
+.qa h3{color:var(--blue);margin-bottom:4px}
+.fiveV{background:var(--panel);color:var(--panel-ink);padding:28px 32px;display:flex;flex-direction:column;align-self:start}
+.fiveV .lbl{font-size:14px;font-weight:600;letter-spacing:2.5px;color:var(--violet);margin-bottom:8px;text-transform:uppercase}
+.vr{display:flex;align-items:baseline;gap:18px;padding:13px 0;border-top:1px solid var(--panel-line)}
+.vr b{width:140px;font-family:var(--f-head);font-size:25px;font-weight:600;color:#fff}
+.vr b i{font-style:normal;color:#B2A4FF}
+.vr span{font-size:18px;color:var(--panel-ink2)}
+
+/* 3 */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:12px 14px;font-size:18px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:600;color:var(--ink)}
+td:first-child{color:var(--ink2)}
+.fam{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-self:start}
+.fam div{padding:16px 18px;background:var(--surface);border:1px solid var(--line)}
+.fam b{display:block;font-size:19px;font-weight:600;color:var(--ink)}
+.fam span{font-size:16px;color:var(--ink2)}
+.fam .on{background:var(--violet);border-color:var(--violet)}
+.fam .on b,.fam .on span{color:#fff}
+.famlbl{grid-column:1/-1;font-size:14px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--violet);padding:0!important;border:0!important;background:none!important}
+
+/* 4 */
+.lead{font-family:var(--f-head);font-size:28px;line-height:1.3;font-weight:500;max-width:1000px;color:var(--ink)}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:22px;margin-top:54px}
+.five>div{border-top:3px solid var(--blue);padding-top:20px}
+.five svg{width:38px;height:38px;fill:none;stroke:var(--violet);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+.five b{display:block;font-size:19px;font-weight:600;margin-bottom:6px}
+.five span{font-size:16px;color:var(--ink2);line-height:1.4;display:block}
+
+/* 5 */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);margin-top:78px;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:94px;height:4px;background:var(--line)}
+.tl::after{content:"";position:absolute;left:0;right:0;top:94px;height:4px;background:var(--blue);transform-origin:0 50%;transform:scaleX(0)}
+.slide.active .tl::after{animation:grow 1.6s .3s cubic-bezier(.4,0,.2,1) forwards}
+.tl>div{position:relative;padding-right:22px}
+.tl .y{font-family:var(--f-head);font-size:44px;font-weight:600;line-height:1;margin-bottom:34px;color:var(--ink)}
+.tl .dot{width:22px;height:22px;border-radius:50%;background:var(--blue);margin-bottom:26px;position:relative;z-index:1;outline:6px solid var(--surface)}
+.tl .on .y{color:var(--violet)}
+.tl .on .dot{background:var(--violet)}
+.tl b{display:block;font-size:19px;font-weight:600;margin-bottom:6px}
+.tl span{font-size:16px;color:var(--ink2);line-height:1.4;display:block}
+
+/* 6 */
+.g6{display:grid;grid-template-columns:470px 1fr;gap:44px;align-items:center}
+.arch{width:470px;height:430px}
+.arch .nd{animation:pulse 3.2s ease-in-out infinite}
+.lst{display:flex;flex-direction:column;gap:20px}
+.lst>div{padding-left:18px;border-left:3px solid var(--line)}
+.lst>div.on{border-left-color:var(--violet)}
+.lst b{display:block;font-size:20px;font-weight:600}
+.lst span{font-size:17px;color:var(--ink2)}
+
+/* 7 */
+.g7{display:grid;grid-template-columns:600px 1fr;gap:48px}
+.ks{background:var(--panel);color:#fff;padding:11px 18px;font-weight:600;font-size:18px}
+.tb{background:var(--blue);color:var(--on-accent);padding:11px 18px;font-weight:600;font-size:18px}
+:root[data-theme="dark"] .tb{color:#06102E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tb{color:#06102E}}
+.g7 table td,.g7 table th{font-size:16px;padding:11px 12px}
+.pk{background:rgba(109,74,224,.16)}
+.keynote{margin-top:18px;padding-left:16px;border-left:3px solid var(--violet);font-size:17px;color:var(--ink2)}
+.keynote b{color:var(--ink)}
+.defs{display:flex;flex-direction:column;gap:16px;padding-top:2px}
+.defs p{font-size:18px;color:var(--ink2);line-height:1.4}
+.defs b{color:var(--ink);font-weight:600}
+
+/* 8 */
+.g8{display:grid;grid-template-columns:1fr 400px;gap:56px}
+.use div{padding:15px 0;border-top:1px solid var(--line)}
+.use div:last-child{border-bottom:1px solid var(--line)}
+.use b{display:block;font-size:21px;font-weight:600}
+.use span{font-size:17px;color:var(--ink2)}
+.names{background:var(--panel);color:var(--panel-ink);padding:34px 36px;align-self:start}
+.names .lbl{font-size:14px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#B2A4FF;margin-bottom:12px}
+.names p.n{font-family:var(--f-head);font-size:40px;font-weight:600;line-height:1.1;padding:15px 0;border-top:1px solid var(--panel-line);color:#fff}
+.names p.s{font-size:15px;color:var(--panel-ink2);padding-top:16px;border-top:1px solid var(--panel-line);line-height:1.4}
+
+/* 9 : réplication */
+.rp-def{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:20px}
+.rp-def p{font-size:17px;color:var(--ink2);line-height:1.4}
+.rp-def b{color:var(--ink)}
+.rp-main{display:grid;grid-template-columns:1fr 232px;gap:28px;align-items:stretch}
+.rp-stage{border:1px solid var(--line);background:var(--soft);padding:22px 26px;position:relative}
+.rp-nodes{display:flex;gap:22px;justify-content:center;margin-bottom:16px}
+.nodeb{width:170px;padding:14px 12px 16px;border:2px solid var(--blue);background:var(--surface);text-align:center;transition:background .4s,border-color .4s,color .4s}
+.nodeb b{display:block;font-size:20px;font-weight:600;font-family:var(--f-head)}
+.nodeb em{font-style:normal;display:block;font-size:15px;margin-top:2px;color:var(--blue);font-weight:600}
+.nodeb .st{display:block;font-size:14px;margin-top:8px;height:20px;color:var(--ink2)}
+.rp-cap{text-align:center;font-family:var(--f-head);font-size:22px;font-weight:500;min-height:30px}
+[data-step="2"] .n-b,[data-step="3"] .n-b{border:2px dashed #8993B8;background:transparent;opacity:.8}
+[data-step="2"] .n-b em,[data-step="3"] .n-b em{color:#8993B8}
+[data-step="3"] .n-a,[data-step="3"] .n-c{background:var(--blue);border-color:var(--blue)}
+[data-step="3"] .n-a *,[data-step="3"] .n-c *{color:#fff}
+:root[data-theme="dark"] [data-step="3"] .n-a *,:root[data-theme="dark"] [data-step="3"] .n-c *{color:#06102E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-step="3"] .n-a *,:root:not([data-theme="light"]) [data-step="3"] .n-c *{color:#06102E}}
+[data-step="4"] .n-b{background:var(--violet);border-color:var(--violet)}
+[data-step="4"] .n-b *{color:#fff}
+:root[data-theme="dark"] [data-step="4"] .n-b *{color:#06102E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-step="4"] .n-b *{color:#06102E}}
+.cap{display:none}
+[data-step="1"] .c1,[data-step="2"] .c2,[data-step="3"] .c3,[data-step="4"] .c4{display:block}
+.st-a,.st-b,.st-c{display:none}
+[data-step="1"] .n-a .s1,[data-step="1"] .n-b .s1,[data-step="1"] .n-c .s1{display:block}
+.rp-list{display:flex;flex-direction:column;gap:10px;justify-content:center}
+.rp-list div{padding:8px 12px;border-left:3px solid var(--line);font-size:17px;color:var(--ink2);transition:all .3s}
+.rp-list b{display:block;color:var(--ink);font-weight:600;font-size:17px}
+[data-step="1"] .rp-list .l1,[data-step="2"] .rp-list .l2,[data-step="3"] .rp-list .l3,[data-step="4"] .rp-list .l4{border-left-color:var(--violet);background:var(--soft)}
+.sec{display:grid;grid-template-columns:1fr 1fr;margin-top:18px}
+.sec>div{padding:14px 22px}
+.sec .s1{background:var(--panel);color:var(--panel-ink)}
+.sec .s2{background:var(--soft)}
+.sec b{display:block;font-size:18px;font-weight:600;margin-bottom:3px}
+.sec .s1 span{font-size:16px;color:var(--panel-ink2)}
+.sec .s2 span{font-size:16px;color:var(--ink2)}
+
+/* 10 / 11 : code */
+.rows{display:flex;flex-direction:column;gap:14px}
+.cmdr{display:grid;grid-template-columns:44px 660px 1fr;gap:22px;align-items:center}
+.cmdr .no{font-family:var(--f-head);font-size:40px;font-weight:600;color:var(--violet);line-height:1}
+.code{background:var(--panel);color:#E8ECFA;font-family:var(--f-mono);font-size:17px;line-height:1.5;padding:15px 20px;white-space:pre-wrap;word-break:break-word}
+.code .k{color:#B9A6FF}.code .s{color:#8FB4FF}.code .c{color:#8A97C9}
+.cmdr b{display:block;font-size:20px;font-weight:600}
+.cmdr span.d{font-size:17px;color:var(--ink2);line-height:1.35}
+.note{margin-top:22px;padding-left:16px;border-left:3px solid var(--violet);font-size:17px;color:var(--ink2)}
+.crud{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:stretch;margin-bottom:10px}
+.crud .l{border-left:6px solid var(--blue);padding-left:16px;display:flex;flex-direction:column;justify-content:center}
+.crud .l2{border-left-color:var(--violet)}.crud .l3{border-left-color:var(--ink)}.crud .l4{border-left-color:var(--ink2)}
+.crud .l b{font-family:var(--f-head);font-size:25px;font-weight:600;line-height:1.1}
+.crud .l span{font-size:16px;color:var(--ink2)}
+.crud .code{font-size:15.5px;padding:10px 16px}
+.prep{margin-bottom:12px}
+.prep.code{background:#1B2A66;font-size:15px;padding:10px 16px}
+
+/* 12 */
+.g12{display:grid;grid-template-columns:1fr 430px;gap:52px}
+.pts div{display:grid;grid-template-columns:50px 1fr;padding:15px 0;border-top:1px solid var(--line);font-size:20px;align-items:baseline}
+.pts i{font-style:normal;font-family:var(--f-head);color:var(--violet);font-weight:600}
+.lim{background:var(--panel);color:var(--panel-ink);padding:30px 32px;align-self:start}
+.lim .lbl{font-size:14px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:#B2A4FF;margin-bottom:8px}
+.lim p{padding:16px 0;border-top:1px solid var(--panel-line);font-size:19px;line-height:1.4}
+
+/* ===== Commandes ===== */
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500;min-height:44px}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,select:focus-visible,.item:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+:root[data-theme="dark"] .btn.primary{color:#06102E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#06102E}}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.count{font-variant-numeric:tabular-nums;color:var(--ink2);margin-left:4px;min-width:56px}
+.sp{flex:1}
+select{background:var(--surface);border:1px solid var(--line);padding:10px 10px;max-width:220px;min-height:44px}
+.prog{height:4px;background:var(--line)}
+.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .4s}
+.say{border:1px solid var(--line);background:var(--surface);padding:18px 22px}
+.say .lbl{font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--violet);margin-bottom:8px;display:flex;justify-content:space-between;gap:12px}
+.say .lbl em{font-style:normal;color:var(--ink2);letter-spacing:0;text-transform:none;font-weight:400}
+.say p{font-size:18px;line-height:1.6;max-width:78ch}
+.say .s{color:var(--ink2);transition:color .2s}
+.say .s.now{color:var(--ink);background:linear-gradient(transparent 62%,rgba(109,74,224,.28) 0)}
+.side{display:flex;flex-direction:column;gap:6px;align-self:start;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.side h4{margin:0 0 6px;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--ink2);font-weight:600}
+.item{display:grid;grid-template-columns:28px 1fr;align-items:baseline;gap:8px;text-align:left;border:1px solid transparent;background:none;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.3}
+.item:hover{background:var(--soft)}
+.item i{font-style:normal;color:var(--ink2);font-variant-numeric:tabular-nums}
+.item.cur{background:var(--surface);border-color:var(--line);border-left:3px solid var(--violet);font-weight:600}
+.item.cur i{color:var(--violet)}
+
+:fullscreen.app{background:var(--page);max-width:none;padding:16px;grid-template-columns:minmax(0,1fr);align-content:center}
+:fullscreen.app .side,:fullscreen.app .top{display:none}
+
+@media (max-width:980px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;flex-direction:row;overflow-x:auto;max-height:none;padding-bottom:6px}
+  .side h4{display:none}
+  .item{flex:none;grid-template-columns:auto auto;white-space:nowrap}
+}
+@media (prefers-reduced-motion: reduce){
+  .slide.active .a,.slide.active .bar,.slide.active .tl::after,.nd{animation:none!important}
+  .tl::after{transform:none}
+  .slide,.prog i{transition:none}
+}
+</style>
+
+<div class="app" id="app">
+  <div class="top">
+    <div class="brand">Apache Cassandra <span>·</span> Projet Big Data</div>
+    <div class="by">Ayoub Ghdiri et Mohamed Hassan Mrad</div>
+  </div>
+
+  <div class="main">
+    <div class="stage-wrap" id="wrap">
+      <div class="stage" id="stage">
+
+        <!-- 1 -->
+        <section class="slide dark" data-title="Couverture">
+          <div class="cv">
+            <div class="cv-l">
+              <p class="eyebrow a" style="--i:0;color:#B2A4FF">Projet Big Data</p>
+              <div>
+                <h1 class="a" style="--i:1">Apache<br>Cassandra</h1>
+                <div class="bar"></div>
+                <p class="cv-sub a" style="--i:3">Une base de données NoSQL distribuée</p>
+              </div>
+              <div class="authors a" style="--i:4">
+                <div><small>Réalisé par</small><strong>Ayoub Ghdiri</strong></div>
+                <div><small>et</small><strong>Mohamed Hassan Mrad</strong></div>
+              </div>
+            </div>
+            <div class="net a" style="--i:2" data-net="8" data-r="170"></div>
+          </div>
+        </section>
+
+        <!-- 2 -->
+        <section class="slide" data-title="Introduction au Big Data">
+          <div class="head a"><p class="eyebrow">Contexte</p><h2>Introduction au Big Data</h2></div>
+          <div class="g2">
+            <div class="qa">
+              <div class="a" style="--i:1"><h3>C’est quoi ?</h3><p class="t">Des données si nombreuses, si rapides et si variées qu’un seul ordinateur ne peut plus les gérer.</p></div>
+              <div class="a" style="--i:2"><h3>Pourquoi autant de données ?</h3><p class="t">Réseaux sociaux, smartphones, capteurs, achats en ligne : chaque action laisse une trace.</p></div>
+              <div class="a" style="--i:3"><h3>Limite des bases classiques</h3><p class="t">Un seul serveur finit par manquer de place et de puissance. Il faut répartir les données.</p></div>
+            </div>
+            <div class="fiveV a" style="--i:2">
+              <p class="lbl">Les 5 V</p>
+              <div class="vr"><b><i>V</i>olume</b><span>Énormément de données</span></div>
+              <div class="vr"><b><i>V</i>élocité</b><span>Elles arrivent très vite</span></div>
+              <div class="vr"><b><i>V</i>ariété</b><span>Textes, images, capteurs…</span></div>
+              <div class="vr"><b><i>V</i>éracité</b><span>Sont-elles fiables ?</span></div>
+              <div class="vr"><b><i>V</i>aleur</b><span>Que peut-on en tirer ?</span></div>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>2</b></div>
+        </section>
+
+        <!-- 3 -->
+        <section class="slide" data-title="Les bases NoSQL">
+          <div class="head a"><p class="eyebrow">Contexte</p><h2>Les bases de données NoSQL</h2></div>
+          <p class="t a" style="--i:1;margin:-10px 0 22px">NoSQL (« Not Only SQL ») : des bases conçues pour de gros volumes de données, réparties sur plusieurs serveurs.</p>
+          <div class="g2" style="grid-template-columns:560px 1fr;gap:48px">
+            <table class="a" style="--i:2">
+              <tr><th style="width:26%">Critère</th><th>SQL</th><th>NoSQL</th></tr>
+              <tr><td>Structure</td><td>Tables fixes</td><td>Modèle souple</td></tr>
+              <tr><td>Croissance</td><td>Plus de puissance</td><td>Plus de serveurs</td></tr>
+              <tr><td>Données</td><td>Très organisées</td><td>Variées</td></tr>
+              <tr><td>Jointures</td><td>Très puissantes</td><td>Souvent évitées</td></tr>
+            </table>
+            <div class="fam a" style="--i:3">
+              <div class="famlbl">Les 4 familles NoSQL</div>
+              <div><b>Documents</b><span>Type JSON · MongoDB</span></div>
+              <div class="on"><b>Colonnes</b><span>Wide-column · Cassandra</span></div>
+              <div><b>Graphes</b><span>Liens entre éléments · Neo4j</span></div>
+              <div><b>Clé-valeur</b><span>Une clé, une valeur · Redis</span></div>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>3</b></div>
+        </section>
+
+        <!-- 4 -->
+        <section class="slide" data-title="Présentation générale">
+          <div class="head a"><p class="eyebrow">Découvrir Cassandra</p><h2>Présentation générale de Cassandra</h2></div>
+          <p class="lead a" style="--i:1">Apache Cassandra stocke de très grandes quantités de données sur plusieurs serveurs, sans point central, et reste toujours disponible.</p>
+          <div class="five">
+            <div class="a" style="--i:2"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><b>Open source</b><span>Gratuit et ouvert, porté par la fondation Apache.</span></div>
+            <div class="a" style="--i:3"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6.3 7.8l4.8 8.4M17.7 7.8l-4.8 8.4"/></svg><b>Architecture distribuée</b><span>Les données sont réparties sur plusieurs machines.</span></div>
+            <div class="a" style="--i:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b>Haute disponibilité</b><span>Le service reste accessible, même en cas de problème.</span></div>
+            <div class="a" style="--i:5"><svg viewBox="0 0 24 24"><path d="M5 20v-6M12 20V9M19 20V4"/></svg><b>Scalabilité horizontale</b><span>Pour grandir, on ajoute des serveurs.</span></div>
+            <div class="a" style="--i:6"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg><b>Tolérance aux pannes</b><span>Les données sont copiées ailleurs : une panne ne bloque pas tout.</span></div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>4</b></div>
+        </section>
+
+        <!-- 5 -->
+        <section class="slide" data-title="Historique et évolution">
+          <div class="head a"><p class="eyebrow">Découvrir Cassandra</p><h2>Historique et évolution</h2></div>
+          <div class="tl">
+            <div class="a" style="--i:1"><p class="y">2008</p><div class="dot"></div><b>Naissance chez Facebook</b><span>Conçu pour gérer de très gros volumes de données.</span></div>
+            <div class="a" style="--i:2"><p class="y">2009</p><div class="dot"></div><b>Passage en open source</b><span>Le code est publié et ouvert à la communauté.</span></div>
+            <div class="a" style="--i:3"><p class="y">2010</p><div class="dot"></div><b>Projet Apache</b><span>Projet de premier niveau de l’Apache Software Foundation.</span></div>
+            <div class="a" style="--i:4"><p class="y">Ensuite</p><div class="dot"></div><b>Versions suivantes</b><span>Plus de performance, de sécurité et d’évolutivité.</span></div>
+            <div class="on a" style="--i:5"><p class="y">2024</p><div class="dot"></div><b>Cassandra 5.0</b><span>Index SAI, recherche vectorielle, masquage des données.</span></div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>5</b></div>
+        </section>
+
+        <!-- 6 -->
+        <section class="slide" data-title="Architecture">
+          <div class="head a" style="margin-bottom:12px"><p class="eyebrow">Comprendre Cassandra</p><h2>Architecture de Cassandra</h2></div>
+          <div class="g6">
+            <div class="arch a" style="--i:1" data-arch></div>
+            <div class="lst">
+              <div class="a" style="--i:2"><b>Cluster</b><span>L’ensemble des serveurs qui travaillent ensemble.</span></div>
+              <div class="a" style="--i:3"><b>Nœud</b><span>Un serveur du cluster. Il stocke une partie des données.</span></div>
+              <div class="on a" style="--i:4"><b>Pair à pair (peer-to-peer)</b><span>Tous les nœuds ont le même rôle. Il n’y a pas de maître permanent.</span></div>
+              <div class="a" style="--i:5"><b>Répartition des données</b><span>La clé de chaque donnée désigne les nœuds qui la stockent.</span></div>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>6</b></div>
+        </section>
+
+        <!-- 7 -->
+        <section class="slide" data-title="Organisation des données">
+          <div class="head a"><p class="eyebrow">Comprendre Cassandra</p><h2>Organisation des données</h2></div>
+          <div class="g7">
+            <div class="a" style="--i:1">
+              <div class="ks">Keyspace : ecommerce</div>
+              <div class="tb">Table : customers</div>
+              <table>
+                <tr><th class="pk" style="width:27%">customer_id</th><th style="width:17%">name</th><th style="width:34%">email</th><th>city</th></tr>
+                <tr><td class="pk">123e4567…</td><td>Ayoub</td><td>ayoub@email.com</td><td>Mahdia</td></tr>
+                <tr><td class="pk">7c9e6679…</td><td>Sara</td><td>sara@email.com</td><td>Sfax</td></tr>
+              </table>
+              <p class="keynote">Clé de partition : <b>customer_id</b>. Cassandra s’en sert pour savoir quel nœud stocke la ligne.</p>
+            </div>
+            <div class="defs">
+              <p class="a" style="--i:2"><b>Keyspace</b> : le grand dossier d’une application. Il contient les tables.</p>
+              <p class="a" style="--i:3"><b>Table</b> : un tableau de lignes et de colonnes, avec un nom.</p>
+              <p class="a" style="--i:4"><b>Partition</b> : un groupe de lignes qui partagent la même clé, stockées ensemble.</p>
+              <p class="a" style="--i:5"><b>Ligne (row)</b> : une entrée du tableau, ici un client.</p>
+              <p class="a" style="--i:6"><b>Colonne (column)</b> : une information : nom, email, ville…</p>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>7</b></div>
+        </section>
+
+        <!-- 8 -->
+        <section class="slide" data-title="Domaines d’utilisation">
+          <div class="head a"><p class="eyebrow">Comprendre Cassandra</p><h2>Domaines d’utilisation</h2></div>
+          <div class="g8">
+            <div class="use">
+              <div class="a" style="--i:1"><b>Réseaux sociaux</b><span>Beaucoup d’utilisateurs, de messages et de mises à jour.</span></div>
+              <div class="a" style="--i:2"><b>Plateformes de streaming</b><span>Beaucoup d’abonnés et de données de visionnage.</span></div>
+              <div class="a" style="--i:3"><b>E-commerce</b><span>Catalogues, paniers et commandes toujours disponibles.</span></div>
+              <div class="a" style="--i:4"><b>Applications mobiles</b><span>Des données accessibles depuis partout dans le monde.</span></div>
+              <div class="a" style="--i:5"><b>Internet des objets</b><span>Des capteurs envoient des données en continu.</span></div>
+            </div>
+            <div class="names a" style="--i:3">
+              <p class="lbl">Associées à Cassandra</p>
+              <p class="n">Netflix</p><p class="n">Instagram</p><p class="n">Apple</p>
+              <p class="s">Des organisations connues ont présenté publiquement leur usage de Cassandra.</p>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>8</b></div>
+        </section>
+
+        <!-- 9 -->
+        <section class="slide" data-title="Réplication et pannes" data-step="1" id="s-rep">
+          <div class="head a" style="margin-bottom:18px"><p class="eyebrow">Comprendre Cassandra</p><h2>Réplication et tolérance aux pannes</h2></div>
+          <div class="rp-def a" style="--i:1">
+            <p><b>Réplication :</b> chaque donnée est copiée sur plusieurs nœuds.</p>
+            <p><b>Facteur de réplication :</b> le nombre de copies. Ici, il vaut 3.</p>
+            <p><b>Pourquoi ?</b> Si un nœud tombe, les autres copies répondent.</p>
+          </div>
+          <div class="rp-main a" style="--i:2">
+            <div class="rp-stage">
+              <div class="rp-nodes">
+                <div class="nodeb n-a"><b>Nœud A</b><em>Copie</em><span class="st" data-a></span></div>
+                <div class="nodeb n-b"><b>Nœud B</b><em data-bem>Copie</em><span class="st" data-b></span></div>
+                <div class="nodeb n-c"><b>Nœud C</b><em>Copie</em><span class="st" data-c></span></div>
+              </div>
+              <p class="rp-cap"><span class="cap c1">1. La donnée est copiée sur les 3 nœuds.</span><span class="cap c2">2. Le nœud B n’est plus disponible.</span><span class="cap c3">3. Les copies de A et C répondent : le service continue.</span><span class="cap c4">4. B revient et rattrape les données manquantes.</span></p>
+            </div>
+            <div class="rp-list">
+              <div class="l1"><b>Écriture</b>3 copies</div>
+              <div class="l2"><b>Panne</b>B hors service</div>
+              <div class="l3"><b>Service continu</b>A et C répondent</div>
+              <div class="l4"><b>Retour</b>B se remet à jour</div>
+            </div>
+          </div>
+          <div class="sec a" style="--i:3">
+            <div class="s1"><b>Tolérance aux pannes</b><span>Le service continue de fonctionner quand un serveur tombe en panne.</span></div>
+            <div class="s2"><b>Sécurité : un autre sujet</b><span>Authentification, permissions, chiffrement et sauvegardes protègent contre les attaques et les erreurs.</span></div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>9</b></div>
+        </section>
+
+        <!-- 10 -->
+        <section class="slide" data-title="Installation avec Docker">
+          <div class="head a" style="margin-bottom:24px"><p class="eyebrow">Pratique</p><h2>Installation de Cassandra avec Docker</h2></div>
+          <div class="rows">
+            <div class="cmdr a" style="--i:1"><span class="no">1</span><div class="code"><span class="k">docker</span> pull cassandra:latest</div><div><b>Télécharger</b><span class="d">Récupère l’image officielle de Cassandra.</span></div></div>
+            <div class="cmdr a" style="--i:2"><span class="no">2</span><div class="code"><span class="k">docker</span> run --name cassandra -d -p 9042:9042 cassandra:latest</div><div><b>Lancer</b><span class="d">Démarre Cassandra en arrière-plan. Le port 9042 sert aux connexions.</span></div></div>
+            <div class="cmdr a" style="--i:3"><span class="no">3</span><div class="code"><span class="k">docker</span> ps</div><div><b>Vérifier</b><span class="d">Affiche les conteneurs qui tournent.</span></div></div>
+            <div class="cmdr a" style="--i:4"><span class="no">4</span><div class="code"><span class="k">docker</span> exec -it cassandra cqlsh</div><div><b>Se connecter</b><span class="d">Ouvre cqlsh, l’invite de commandes CQL.</span></div></div>
+          </div>
+          <p class="note a" style="--i:5">Docker Desktop doit être lancé sur Windows. Cassandra met une à deux minutes à démarrer : patientez avant de lancer cqlsh.</p>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>10</b></div>
+        </section>
+
+        <!-- 11 -->
+        <section class="slide" data-title="Commandes CQL et CRUD">
+          <div class="head a" style="margin-bottom:18px"><p class="eyebrow">Pratique</p><h2>Commandes CQL et opérations CRUD</h2></div>
+          <div class="code prep a" style="--i:1"><span class="c">-- Préparation (une seule fois)</span>
+<span class="k">CREATE KEYSPACE</span> ecommerce <span class="k">WITH</span> replication = {<span class="s">'class'</span>: <span class="s">'SimpleStrategy'</span>, <span class="s">'replication_factor'</span>: 1};
+<span class="k">USE</span> ecommerce;
+<span class="k">CREATE TABLE</span> customers (customer_id uuid <span class="k">PRIMARY KEY</span>, name text, email text, city text);</div>
+          <div class="crud a" style="--i:2"><div class="l"><b>CREATE / INSERT</b><span>Ajouter des données</span></div><div class="code"><span class="k">INSERT INTO</span> customers (customer_id, name, email, city)
+<span class="k">VALUES</span> (123e4567-e89b-12d3-a456-426614174000, <span class="s">'Ayoub'</span>, <span class="s">'ayoub@email.com'</span>, <span class="s">'Mahdia'</span>);</div></div>
+          <div class="crud a" style="--i:3"><div class="l l2"><b>READ / SELECT</b><span>Lire des données</span></div><div class="code"><span class="k">SELECT</span> * <span class="k">FROM</span> customers;</div></div>
+          <div class="crud a" style="--i:4"><div class="l l3"><b>UPDATE</b><span>Modifier des données</span></div><div class="code"><span class="k">UPDATE</span> customers <span class="k">SET</span> city = <span class="s">'Tunis'</span>
+<span class="k">WHERE</span> customer_id = 123e4567-e89b-12d3-a456-426614174000;</div></div>
+          <div class="crud a" style="--i:5"><div class="l l4"><b>DELETE</b><span>Supprimer des données</span></div><div class="code"><span class="k">DELETE FROM</span> customers
+<span class="k">WHERE</span> customer_id = 123e4567-e89b-12d3-a456-426614174000;</div></div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>11</b></div>
+        </section>
+
+        <!-- 12 -->
+        <section class="slide" data-title="Conclusion">
+          <div class="head a"><p class="eyebrow">Conclusion</p><h2>Ce qu’il faut retenir</h2></div>
+          <div class="g12">
+            <div class="pts">
+              <div class="a" style="--i:1"><i>01</i><span>Cassandra est une base de données NoSQL distribuée.</span></div>
+              <div class="a" style="--i:2"><i>02</i><span>Elle gère de grandes quantités de données.</span></div>
+              <div class="a" style="--i:3"><i>03</i><span>Elle offre scalabilité et haute disponibilité.</span></div>
+              <div class="a" style="--i:4"><i>04</i><span>La réplication l’aide à tolérer les pannes de serveurs.</span></div>
+              <div class="a" style="--i:5"><i>05</i><span>Elle convient aux applications qui ont besoin de données réparties.</span></div>
+            </div>
+            <div class="lim a" style="--i:3">
+              <p class="lbl">Limites à connaître</p>
+              <p>La modélisation des données demande de la préparation.</p>
+              <p>Les jointures complexes ne sont pas son point fort.</p>
+              <p>Elle ne convient pas à toutes les applications.</p>
+            </div>
+          </div>
+          <div class="foot"><span>Apache Cassandra · Projet Big Data</span><b>12</b></div>
+        </section>
+
+        <!-- 13 -->
+        <section class="slide dark" data-title="Merci">
+          <div class="cv">
+            <div class="cv-l">
+              <p class="eyebrow a" style="--i:0;color:#B2A4FF">Apache Cassandra</p>
+              <div>
+                <h1 class="mc-t a" style="--i:1">Merci pour votre attention</h1>
+                <div class="bar"></div>
+                <p class="cv-sub a" style="--i:3">Place à vos questions.</p>
+              </div>
+              <div class="authors a" style="--i:4">
+                <div><small>Réalisé par</small><strong>Ayoub Ghdiri</strong></div>
+                <div><small>et</small><strong>Mohamed Hassan Mrad</strong></div>
+              </div>
+            </div>
+            <div class="net a" style="--i:2" data-net="8" data-r="170"></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+
+    <div class="ctrl">
+      <button class="btn" id="prev" aria-label="Slide précédente"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg></button>
+      <button class="btn primary" id="play"><svg viewBox="0 0 24 24" id="playico"><path d="M7 4l13 8-13 8z"/></svg><span id="playtxt">Lire l’audio</span></button>
+      <button class="btn" id="next" aria-label="Slide suivante"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg></button>
+      <span class="count" id="count">1 / 13</span>
+      <span class="sp"></span>
+      <button class="btn" id="fs" aria-label="Plein écran"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg><span>Plein écran</span></button>
+    </div>
+
+    <div class="say" aria-live="off">
+      <div class="lbl"><span>Texte de la présentation</span><em id="status">Audio associé à la diapositive</em></div>
+      <div class="audio-track"><span class="audio-dot" id="audioDot"></span><span id="audioName">mp3/slide-01.mp3</span></div>
+      <p id="narr"></p>
+    </div>
+  </div>
+
+  <nav class="side" id="side" aria-label="Slides"><h4>Slides</h4></nav>
+</div>
+
+<script>
+(function(){
+  var N = [
+    "Bonjour, nous sommes Ayoub et Mohamed. Nous vous présentons Apache Cassandra, une base de données NoSQL distribuée. Nous allons voir le contexte, le fonctionnement de Cassandra, puis une partie pratique.",
+    "Commençons par le Big Data. Ce sont des données trop nombreuses, trop rapides ou trop variées pour un seul ordinateur. Elles viennent des réseaux sociaux, des smartphones, des capteurs ou des achats en ligne. On les décrit avec cinq V : volume, vélocité, variété, véracité et valeur. Un seul serveur finit par manquer de place et de puissance, donc il faut répartir les données.",
+    "Pour répondre à ce problème, on utilise les bases NoSQL, qui veut dire Not Only SQL. Avec SQL, les tables sont fixes et on grandit avec un serveur plus puissant. Avec NoSQL, le modèle est plus souple et on grandit en ajoutant des serveurs. Il existe quatre familles : documents, colonnes, graphes et clé-valeur. Cassandra fait partie des bases orientées colonnes.",
+    "Apache Cassandra stocke de très grandes quantités de données sur plusieurs serveurs, sans point central. Elle est open source et distribuée. Elle offre une haute disponibilité, donc le service reste accessible. Elle grandit en ajoutant des serveurs, c’est la scalabilité horizontale. Et elle tolère les pannes, parce que les données sont copiées ailleurs.",
+    "Cassandra est née chez Facebook en 2008. Elle est devenue open source en 2009, puis un projet de premier niveau de la fondation Apache en 2010. Les versions suivantes ont amélioré les performances, la sécurité et l’évolutivité. La version cinq point zéro, sortie en 2024, apporte notamment les index SAI, la recherche vectorielle et le masquage des données.",
+    "Voyons l’architecture. Un cluster est un groupe de serveurs, et chaque serveur s’appelle un nœud. Dans Cassandra, tous les nœuds ont le même rôle. Il n’y a pas de maître permanent : c’est ce qu’on appelle une architecture pair à pair. Pour répartir les données, Cassandra utilise la clé de chaque donnée pour savoir quels nœuds la stockent.",
+    "Pour les données, prenons l’exemple d’un site e-commerce. Le keyspace, ici ecommerce, est le grand dossier de l’application. Il contient des tables, comme customers. Chaque ligne est un client, et chaque colonne est une information : identifiant, nom, email et ville. La clé de partition, customer_id, permet à Cassandra de savoir quel nœud stocke la ligne.",
+    "Cassandra est utile quand il y a beaucoup de données, beaucoup d’utilisateurs, et un besoin de disponibilité permanente. Par exemple les réseaux sociaux, le streaming, l’e-commerce, les applications mobiles et l’Internet des objets. Netflix, Instagram et Apple sont des organisations associées à Cassandra. Nous ne donnons pas de détails sur leur fonctionnement interne, pour ne rien inventer.",
+    "C’est le point le plus important. La réplication consiste à copier chaque donnée sur plusieurs nœuds. Le facteur de réplication est le nombre de copies, ici trois. Si le nœud B tombe en panne, les nœuds A et C ont encore une copie et continuent de répondre. Quand B revient, il rattrape les données manquantes. Attention : cela protège contre les pannes, pas contre les attaques. Pour la sécurité, il faut une authentification, des permissions, du chiffrement et des sauvegardes.",
+    "Pour installer Cassandra, nous utilisons Docker Desktop sous Windows, avec quatre commandes. La première télécharge l’image officielle. La deuxième lance Cassandra en arrière-plan. La troisième vérifie que le conteneur tourne. La quatrième ouvre l’invite de commandes CQL. Cassandra met une à deux minutes à démarrer, il faut donc patienter.",
+    "Le langage CQL ressemble beaucoup à SQL. Après avoir créé le keyspace et la table, on utilise quatre opérations. INSERT ajoute un client. SELECT lit les données. UPDATE modifie une donnée, ici la ville, en ciblant le client avec son identifiant. Et DELETE supprime la ligne.",
+    "Pour conclure, Cassandra est une base NoSQL distribuée, faite pour de grandes quantités de données. Elle offre scalabilité et haute disponibilité, et la réplication lui permet de tolérer les pannes. Mais elle a des limites : il faut bien préparer le modèle de données, les jointures complexes ne sont pas son point fort, et elle ne convient pas à toutes les applications.",
+    "Merci pour votre attention. Nous restons disponibles pour toute question."
+  ];
+
+  var $ = function(s){return document.querySelector(s)};
+  var slides = [].slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length, idx = 0, playing = false, timers = [];
+  // Remplacez simplement les fichiers dans le dossier mp3/ par vos vrais enregistrements.
+  // Gardez les mêmes noms : slide-01.mp3 à slide-13.mp3.
+  var tracks = Array.from({length: total}, function(_, i) {
+    return 'mp3/slide-' + String(i + 1).padStart(2, '0') + '.mp3';
+  });
+  var audio = new Audio();
+  audio.preload = 'auto';
+
+  function ring(n,cx,cy,r){var p=[];for(var i=0;i<n;i++){var a=-Math.PI/2+i*2*Math.PI/n;p.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return p}
+  function mesh(pts){var d='';for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++)d+='M'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1)+'L'+pts[j][0].toFixed(1)+' '+pts[j][1].toFixed(1);return d}
+  document.querySelectorAll('[data-net]').forEach(function(el){
+    var pts=ring(8,220,220,170),s='<svg viewBox="0 0 440 440" width="440" height="440" role="img" aria-label="Réseau de huit nœuds tous reliés entre eux">';
+    s+='<circle cx="220" cy="220" r="170" fill="none" stroke="#26357A" stroke-width="2"/><path d="'+mesh(pts)+'" fill="none" stroke="#5B6FE0" stroke-opacity=".35" stroke-width="1.6"/>';
+    pts.forEach(function(p,i){s+='<circle class="nd" style="animation-delay:'+(i*.35)+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="17" fill="'+(i%2?'#6D4AE0':'#2745D6')+'" stroke="'+(i%2?'#C3B8F5':'#9FB0FF')+'" stroke-width="3"/>'});
+    el.innerHTML=s+'</svg>';
+  });
+  document.querySelectorAll('[data-arch]').forEach(function(el){
+    var pts=ring(6,235,215,150),s='<svg viewBox="0 0 470 430" width="470" height="430" role="img" aria-label="Cluster de six nœuds égaux, reliés entre eux, sans nœud maître">';
+    s+='<path d="'+mesh(pts)+'" fill="none" stroke="#6D4AE0" stroke-opacity=".35" stroke-width="2"/>';
+    var hex='';pts.forEach(function(p,i){hex+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)});
+    s+='<path d="'+hex+'Z" fill="none" stroke="#2745D6" stroke-opacity=".75" stroke-width="3.5"/><circle cx="235" cy="215" r="46" fill="var(--soft)" stroke="var(--line)" stroke-width="2"/><text x="235" y="221" text-anchor="middle" font-family="Space Grotesk,Arial,sans-serif" font-weight="600" font-size="17" fill="var(--ink)">Cluster</text>';
+    pts.forEach(function(p,i){s+='<circle class="nd" style="animation-delay:'+(i*.4)+'s" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="38" fill="#2745D6"/><text x="'+p[0].toFixed(1)+'" y="'+(p[1]+5).toFixed(1)+'" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="600" font-size="14" fill="#fff">Nœud '+(i+1)+'</text>'});
+    [[0,3],[1,4],[2,5]].forEach(function(e,k){var a=pts[e[0]],b=pts[e[1]];s+='<circle r="6" fill="#B2A4FF" cx="0" cy="0"><animateMotion dur="'+(3+k*.7)+'s" begin="'+(k*.6)+'s" repeatCount="indefinite" path="M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)+'L'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'"/></circle>'});
+    el.innerHTML=s+'</svg>';
+  });
+
+  var wrap=$('#wrap'),stage=$('#stage');
+  function fit(){stage.style.transform='scale('+(wrap.clientWidth/1280)+')'}
+  if(window.ResizeObserver){new ResizeObserver(fit).observe(wrap)}else{window.addEventListener('resize',fit)}
+  fit();
+
+  var side=$('#side');
+  slides.forEach(function(s,i){
+    var b=document.createElement('button');b.className='item';b.type='button';
+    b.innerHTML='<i>'+(i+1)+'</i><span>'+s.getAttribute('data-title')+'</span>';
+    b.addEventListener('click',function(){go(i)});
+    side.appendChild(b);
+  });
+  var items=[].slice.call(side.querySelectorAll('.item'));
+
+  var rep=$('#s-rep'),repStep=1,repTimer=null;
+  function setStep(n){
+    repStep=n;rep.setAttribute('data-step',n);
+    var be=rep.querySelector('[data-bem]');
+    be.textContent=n===2||n===3?'Panne':(n===4?'À jour':'Copie');
+    rep.querySelector('[data-a]').textContent=n===3?'Répond':'';
+    rep.querySelector('[data-c]').textContent=n===3?'Répond':'';
+    rep.querySelector('[data-b]').textContent=n===4?'Rattrape':'';
+  }
+  function startRep(){stopRep();setStep(1);repTimer=setInterval(function(){setStep(repStep%4+1)},3200)}
+  function stopRep(){if(repTimer){clearInterval(repTimer);repTimer=null}}
+
+  function sentences(t){return t.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)||[t]}
+  function renderNarr(i){
+    var p=$('#narr');p.innerHTML='';
+    sentences(N[i]).forEach(function(s){var sp=document.createElement('span');sp.className='s';sp.textContent=s+' ';p.appendChild(sp)});
+  }
+  function updateTrackUI(){
+    var ready=true;
+    $('#audioName').textContent=tracks[idx];
+    $('#status').textContent=playing?'Lecture en cours':'MP3 prêt';
+    $('#audioDot').classList.toggle('ready',ready);
+    $('#audioDot').classList.toggle('playing',playing&&ready);
+    $('#playtxt').textContent=playing?'Pause':'Lire l’audio';
+    $('#playico').innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4l13 8-13 8z"/>';
+  }
+  function stopAudio(){
+    playing=false;
+    audio.pause();
+    try{audio.currentTime=0}catch(e){}
+    updateTrackUI();
+  }
+  function playCurrent(){
+    audio.src=tracks[idx];
+    audio.currentTime=0;
+    playing=true;updateTrackUI();
+    var promise=audio.play();
+    if(promise&&promise.catch)promise.catch(function(){
+      playing=false;updateTrackUI();
+      $('#status').textContent='Lecture impossible. Vérifiez le format du fichier audio.';
+    });
+  }
+  function go(i){
+    if(i<0||i>=total)return;
+    stopAudio();idx=i;
+    slides.forEach(function(s,k){s.classList.toggle('active',k===i)});
+    items.forEach(function(b,k){b.classList.toggle('cur',k===i);if(k===i&&b.scrollIntoView&&window.innerWidth<=980){try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}});
+    $('#count').textContent=(i+1)+' / '+total;
+    $('#prog').style.width=((i+1)/total*100)+'%';
+    renderNarr(i);updateTrackUI();
+    if(i===8)startRep();else stopRep();
+    // Chaque changement de diapositive lance automatiquement son MP3.
+    playCurrent();
+    try{history.replaceState(null,'','#slide-'+(i+1))}catch(e){}
+  }
+
+  $('#play').addEventListener('click',function(){
+    if(playing){audio.pause();playing=false;updateTrackUI();return}
+    playCurrent();
+  });
+  audio.addEventListener('ended',function(){
+    playing=false;updateTrackUI();
+    if(idx<total-1){go(idx+1)}
+    else $('#status').textContent='Présentation terminée.';
+  });
+  audio.addEventListener('error',function(){playing=false;updateTrackUI();$('#status').textContent='Impossible de lire cet enregistrement.'});
+  $('#prev').addEventListener('click',function(){go(idx-1)});
+  $('#next').addEventListener('click',function(){go(idx+1)});
+  $('#fs').addEventListener('click',function(){
+    var app=$('#app');
+    try{if(document.fullscreenElement)document.exitFullscreen();else if(app.requestFullscreen){var r=app.requestFullscreen();if(r&&r.catch)r.catch(function(){})}}catch(e){}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.target&&/SELECT|INPUT/.test(e.target.tagName))return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(idx+1)}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1)}
+    else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(total-1)}
+    else if(e.key===' '&&!(e.target&&e.target.tagName==='BUTTON')){e.preventDefault();$('#play').click()}
+    else if(e.key==='f'||e.key==='F')$('#fs').click();
+  });
+  window.addEventListener('hashchange',function(){var m=/^#slide-(\d+)$/.exec(location.hash);if(m){var n=parseInt(m[1],10)-1;if(n>=0&&n<total&&n!==idx)go(n)}});
+  window.addEventListener('pagehide',function(){stopAudio()});
+  var m=/^#slide-(\d+)$/.exec(location.hash),start=m?Math.min(total,Math.max(1,parseInt(m[1],10)))-1:0;
+  go(start);
+})();
+</script>
+
+</body></html>
